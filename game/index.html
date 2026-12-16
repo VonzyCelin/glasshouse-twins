@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Glasshouse Twins — a spot-the-difference conservatory</title>
+<meta name="description" content="Eight hand-painted glasshouse scenes, twelve differences in each. Blink-compare, magnifier, hints, combos, a daily seed and a keeper's journal.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M6 42 V24 Q6 6 24 4 Q42 6 42 24 V42" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M24 4 V42 M6 24 H42 M13 42 V17 Q13 9 24 8 Q35 9 35 17 V42" fill="none" stroke="currentColor" stroke-width="2" opacity=".65"/>
+        <path d="M24 38 q-7-2-8-10 q8 0 8 7 q0-7 8-7 q-1 8-8 10z" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1>The Glasshouse Twins</h1>
+        <p class="tagline">Two of every house. Twelve quiet changes in each.</p>
+      </div>
+    </div>
+    <div id="hud" aria-live="polite">
+      <div class="hud-chip remaining-chip"><span class="hud-label">Remaining</span><strong id="remaining">12</strong></div>
+      <div class="hud-chip"><span class="hud-label">Found</span><strong id="found-count">0 / 12</strong></div>
+      <div class="hud-chip"><span class="hud-label">Score</span><strong id="stat-score">0</strong></div>
+      <div class="hud-chip"><span class="hud-label">Combo</span><strong id="stat-combo">×1</strong></div>
+      <div class="hud-chip"><span class="hud-label">Clock</span><strong id="stat-clock">—</strong></div>
+      <div class="hud-chip"><span class="hud-label">Hints</span><strong id="stat-hints">5</strong></div>
+    </div>
+  </header>
+
+  <!-- ============ SCENE WALL ============ -->
+  <section id="wall" class="view">
+    <div class="wall-head">
+      <div>
+        <h2 id="wall-title">Choose a house</h2>
+        <p id="wall-sub">Eight painted houses under one roof of glass. Pick a mode, then a house — the twin on the right has been quietly rearranged.</p>
+      </div>
+      <div id="mode-row" role="radiogroup" aria-label="Mode">
+        <button class="mode-btn" data-mode="relaxed" role="radio" aria-checked="true"><strong>Relaxed</strong><span>no clock · 5 hints</span></button>
+        <button class="mode-btn" data-mode="timed" role="radio" aria-checked="false"><strong>Timed</strong><span>3:00 on the clock</span></button>
+        <button class="mode-btn" data-mode="expert" role="radio" aria-checked="false"><strong>Expert</strong><span>no hints · tight zones</span></button>
+        <button class="mode-btn daily" data-mode="daily" role="radio" aria-checked="false"><strong>Daily Seed</strong><span id="daily-sub">today's house · 8 in play</span></button>
+      </div>
+    </div>
+    <div id="scene-grid"></div>
+    <footer class="wall-foot">
+      <span id="journal-line">Keeper's journal: no houses completed yet.</span>
+      <span class="keys-hint">In a house: <kbd>B</kbd> blink-compare · <kbd>M</kbd> magnifier · <kbd>H</kbd> hint · <kbd>←↑↓→</kbd> + <kbd>Enter</kbd> keyboard spotting</span>
+    </footer>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section id="play" class="view hidden">
+    <div id="play-head">
+      <button id="btn-wall" class="tool-btn">← All houses</button>
+      <div id="scene-title-wrap">
+        <h2 id="scene-title">Orchid House</h2>
+        <p id="scene-sub">Dawn light, moth orchids, one very patient snail.</p>
+      </div>
+      <div id="mode-badge">RELAXED</div>
+      <div id="progress-dots" aria-hidden="true"></div>
+    </div>
+
+    <div id="panels">
+      <figure class="panel-wrap" id="wrap-a">
+        <canvas id="panel-a" width="800" height="600"></canvas>
+        <div class="markers" id="markers-a"></div>
+        <figcaption><span class="panel-tag">ORIGINAL</span><span class="panel-note">as the keeper left it</span></figcaption>
+      </figure>
+      <div id="divider" aria-hidden="true"><span>vs</span></div>
+      <figure class="panel-wrap" id="wrap-b">
+        <canvas id="panel-b" width="800" height="600"></canvas>
+        <div class="markers" id="markers-b"></div>
+        <div id="blink-chip" class="hidden">BLINK — showing the original</div>
+        <figcaption><span class="panel-tag twin">THE TWIN</span><span class="panel-note">click what has changed</span></figcaption>
+      </figure>
+      <div id="lens" class="hidden"><canvas id="lens-canvas" width="196" height="196"></canvas><span id="lens-label">2.3×</span></div>
+      <div id="crosshair" class="hidden"><span></span></div>
+    </div>
+
+    <div id="toolbar">
+      <button id="btn-hint" class="tool-btn primary">Hint <kbd>H</kbd></button>
+      <button id="btn-blink" class="tool-btn">Hold to blink-compare <kbd>B</kbd></button>
+      <button id="btn-lens" class="tool-btn" aria-pressed="false">Magnifier <kbd>M</kbd></button>
+      <button id="btn-restart" class="tool-btn">Restart house</button>
+      <button id="btn-sound" class="tool-btn" aria-pressed="true">Sound on</button>
+      <div id="ledger" title="Live score breakdown"></div>
+      <div id="toast" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ============ BREAKDOWN OVERLAY ============ -->
+  <div id="overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div id="overlay-card">
+      <p class="overlay-kicker" id="overlay-kicker">HOUSE COMPLETE</p>
+      <h2 id="overlay-title">Every change found</h2>
+      <div id="overlay-stars" aria-label="stars">★★★</div>
+      <table id="breakdown"></table>
+      <ul id="found-list"></ul>
+      <div class="overlay-actions">
+        <button id="btn-next" class="tool-btn primary">Next house →</button>
+        <button id="btn-replay" class="tool-btn">Replay</button>
+        <button id="btn-overlay-wall" class="tool-btn">All houses</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="verify" class="hidden"></section>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
