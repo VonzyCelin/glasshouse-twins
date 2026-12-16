@@ -1,8 +1,9 @@
 // The Glasshouse Twins — entry packager.
 //
-// The game itself is a spot-the-difference conservatory: eight painted
-// botanical glasshouses (orchids, butterflies, a night house, and friends),
-// each hiding 12 changes between its twin panels — 96 differences in all.
+// The game itself is a spot-the-difference conservatory: ten painted
+// botanical glasshouses (orchids, butterflies, a sunset succulent dome,
+// an alpine rockery, a night house, and friends), each hiding 12 changes
+// between its twin panels — 120 differences in all.
 // Everything playable lives as plain static files under game/ and runs
 // offline in a desktop browser; there is no server side to speak of.
 //
@@ -74,7 +75,7 @@ function pack(): void {
 
   writeFileSync(join(destination, 'dossier.json'), dossier);
   console.log(
-    `Glasshouse Twins packed: 8 glasshouses, 96 differences, ` +
+    `Glasshouse Twins packed: 10 glasshouses, 120 differences, ` +
       `${stagedScreenshotCount()} screenshots, dossier.json ${Buffer.byteLength(dossier)} bytes -> ${destination}`,
   );
 }

@@ -1,8 +1,8 @@
 'use strict';
 /* =====================================================================
    The Glasshouse Twins — a spot-the-difference conservatory.
-   Eight hand-painted canvas houses, twelve deliberate differences in
-   each (96 total). Every scene is a painter function paint(ctx, alt, R):
+   Ten hand-painted canvas houses, twelve deliberate differences in
+   each (120 total). Every scene is a painter function paint(ctx, alt, R):
    `alt(i)` is true only on the twin panel for difference i, and the
    seeded RNG `R` is reset before every paint, so the two panels are
    pixel-identical except where a difference deliberately changes them.
@@ -343,6 +343,44 @@ function palm(c, x, y, hgt, lean, cols, R, fronds) {
   return [tx, ty];
 }
 
+/* Echeveria rosette: three rings of plump pointed leaves. */
+function rosette(c, x, y, r, cols) {
+  for (const [n, rr2, len] of [[9, .62, .62], [7, .36, .5], [5, .12, .36]])
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + rr2 * 2.1;
+      leaf(c, x + Math.cos(a) * r * rr2 * .55, y + Math.sin(a) * r * rr2 * .4,
+        r * len, a, cols[i % cols.length], 'rgba(255,255,255,.45)');
+    }
+  circ(c, x, y, r * .16, cols[cols.length - 1]);
+  circ(c, x - r * .05, y - r * .06, r * .06, 'rgba(255,255,255,.7)');
+}
+/* Snowy alpine pine: tiered branches, trunk, snow dusting. */
+function pine(c, x, y, s, col, snow) {
+  line(c, x, y, x, y - 34 * s, '#5a4030', 9 * s);
+  for (let i = 0; i < 4; i++) {
+    const wdt = (86 - i * 17) * s, ty = y - (28 + i * 34) * s;
+    poly(c, [[x - wdt / 2, ty], [x + wdt / 2, ty], [x, ty - 52 * s]], col);
+    if (snow) poly(c, [[x - wdt * .3, ty - 30 * s], [x + wdt * .3, ty - 30 * s], [x, ty - 52 * s]], 'rgba(250,253,255,.92)');
+  }
+  circ(c, x, y - 168 * s, 5 * s, '#f6efdc');
+}
+/* String of festoon bulbs sagging between two points. */
+function festoon(c, x1, y1, x2, y2, sag, cols, skip) {
+  curve(c, x1, y1, (x1 + x2) / 2, Math.max(y1, y2) + sag * 2, x2, y2, 'rgba(70,48,30,.75)', 2.5);
+  for (let i = 1; i < 9; i++) {
+    if (i === skip) continue;
+    const t = i / 9;
+    const x = lerp(lerp(x1, (x1 + x2) / 2, t), lerp((x1 + x2) / 2, x2, t), t);
+    const y = lerp(lerp(y1, Math.max(y1, y2) + sag * 2, t), lerp(Math.max(y1, y2) + sag * 2, y2, t), t);
+    line(c, x, y, x, y + 9, 'rgba(70,48,30,.8)', 2);
+    const g = c.createRadialGradient(x, y + 17, 1, x, y + 17, 20);
+    g.addColorStop(0, 'rgba(255,226,150,.8)'); g.addColorStop(1, 'rgba(255,226,150,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y + 17, 20, 0, 7); c.fill();
+    circ(c, x, y + 17, 7.5, cols[i % cols.length]);
+    circ(c, x - 2, y + 14, 2.2, 'rgba(255,255,255,.9)');
+  }
+}
+
 /* ---------------- the glasshouse shell ----------------
    Sky, distant garden, arched iron ribs, pane glints, tiled floor.
    `pal` carries each house's light; opts tweak sun/moon/hills. */
@@ -456,7 +494,7 @@ function motes(c, R, n, col) {
 }
 
 /* =====================================================================
-   THE EIGHT HOUSES
+   THE TEN HOUSES
    diffs[i] = {x, y, r, label}; paint(c, alt, R) draws the house, and
    alt(i) flips exactly the i-th difference on the twin panel.
    ===================================================================== */
@@ -1413,6 +1451,209 @@ const SCENES = [
     motes(c, R, 24, 'rgba(220,235,255,.55)');
   },
 },
+
+/* ---------- 9 · Sunset Succulent Dome ---------- */
+{
+  id: 'sunset', name: 'Sunset Succulent Dome', seed: 9909,
+  sub: 'Last light over the mesas, rosettes blushing pink.',
+  blurb: 'A desert sunset in rose and amber — echeveria rosettes, festoon lights, and a tortoise in no hurry.',
+  diffs: [
+    { x: 400, y: 168, r: 48, label: 'the setting sun turned deep orange' },
+    { x: 140, y: 140, r: 44, label: 'a festoon bulb went out' },
+    { x: 660, y: 140, r: 44, label: 'the hanging lantern vanished' },
+    { x: 150, y: 312, r: 46, label: 'the big rosette blushed pink' },
+    { x: 400, y: 330, r: 46, label: 'the agave flower opened' },
+    { x: 650, y: 312, r: 44, label: 'a hummingbird arrived' },
+    { x: 140, y: 478, r: 44, label: 'the terracotta pot changed its stripe' },
+    { x: 322, y: 488, r: 44, label: 'the tortoise shell changed pattern' },
+    { x: 502, y: 478, r: 44, label: 'the watering can is gone' },
+    { x: 680, y: 478, r: 44, label: 'the barrel cactus bloomed' },
+    { x: 252, y: 562, r: 44, label: 'the rug gained a sun diamond' },
+    { x: 562, y: 562, r: 44, label: 'the sign glyph changed' },
+  ],
+  paint(c, alt, R) {
+    const greens = ['#4a7a52', '#5f9463', '#7ab87a', '#38603f'];
+    const succ = ['#6ab8a8', '#8fd0b8', '#4a9a8a', '#b8e0c8'];
+    backdrop(c, { sky: ['#e86a7a', '#f7a56b', '#fbd9a0'], far: 'rgba(150,80,90,.55)',
+      floor: ['#d98a5e', '#b56545'], iron: 'rgba(110,60,50,.85)', seed: 31 }, R, { clouds: true });
+    /* mesas through the glass */
+    poly(c, [[0, 428], [0, 330], [90, 330], [130, 372], [240, 372], [280, 428]], 'rgba(166,90,80,.75)');
+    poly(c, [[800, 428], [800, 318], [700, 318], [656, 366], [548, 366], [512, 428]], 'rgba(150,76,78,.75)');
+    poly(c, [[0, 356], [90, 356], [112, 380], [0, 380]], 'rgba(240,170,130,.55)');
+    poly(c, [[800, 346], [700, 346], [676, 372], [800, 372]], 'rgba(240,170,130,.5)');
+    /* low sun, with an optional halo ring on the twin */
+    const sg = c.createRadialGradient(400, 168, 6, 400, 168, 150);
+    sg.addColorStop(0, 'rgba(255,236,180,.95)'); sg.addColorStop(.4, 'rgba(255,190,120,.5)'); sg.addColorStop(1, 'rgba(255,170,110,0)');
+    c.fillStyle = sg; c.beginPath(); c.arc(400, 168, 150, 0, 7); c.fill();
+    circ(c, 400, 168, 52, alt(0) ? '#ff7a4d' : '#ffe9b0');
+    circ(c, 400, 168, 44, alt(0) ? '#ff9a5e' : '#fff3cf');
+    if (alt(0)) {
+      c.beginPath(); c.arc(400, 168, 66, 0, 7);
+      c.strokeStyle = '#ff8a5e'; c.lineWidth = 11; c.stroke();
+      c.beginPath(); c.arc(400, 168, 82, 0, 7);
+      c.strokeStyle = 'rgba(255,150,100,.65)'; c.lineWidth = 6; c.stroke();
+    }
+    /* festoon lights; one bulb out on the twin (diff 1, near x=140) */
+    festoon(c, 24, 66, 392, 84, 34, ['#ffd94d', '#ff9a7a', '#ffe9b0'], alt(1) ? 2 : -1);
+    festoon(c, 408, 84, 776, 66, 34, ['#ffe9b0', '#ffd94d', '#ff9a7a'], -1);
+    if (!alt(2)) orb(c, 660, 140, 20, 'rgba(255,214,140,.95)', true);
+    orb(c, 252, 108, 13, 'rgba(255,226,170,.9)', true);
+    hanging(c, 556, 150, .8, greens, R);
+    /* shelves of little rosettes */
+    shelf(c, 140, 392, 216, succ, ['#f2a7c3', '#e2703a'], R);
+    shelf(c, 664, 392, 216, succ, ['#e2703a', '#f2c94c'], R);
+    /* hero rosette, left — teal, or blushing pink on the twin */
+    spray(c, 150, 384, 58, -Math.PI / 2, 1.9, 7, greens, R);
+    rosette(c, 150, 312, 58, alt(3) ? ['#e58bb1', '#f2a7c3', '#c94f8a', '#ffd9e8'] : succ);
+    pot(c, 150, 384, 84, 58, '#a85a40', '#f2c94c');
+    /* central agave fountain; its flower opens on the twin */
+    ell(c, 400, 446, 118, 26, '#8a5a48');
+    ell(c, 400, 438, 104, 21, '#a87058');
+    for (let i = 0; i < 11; i++) {
+      const a = -Math.PI / 2 + (i - 5) * .27;
+      leaf(c, 400, 438, 104 - Math.abs(i - 5) * 7, a, i % 2 ? '#5f9a8a' : '#4a8a7a', 'rgba(255,255,255,.5)');
+    }
+    curve(c, 400, 420, 396, 372, 400, 330, '#4a7a52', 6);
+    if (alt(4)) flower(c, 400, 322, 34, '#e2703a', '#f2c94c', 9);
+    else { ell(c, 400, 330, 15, 25, '#7ab87a'); curve(c, 400, 308, 392, 330, 400, 354, 'rgba(255,255,255,.55)', 2.5); }
+    rosette(c, 316, 428, 30, succ); rosette(c, 486, 428, 30, ['#e58bb1', '#f2a7c3', '#c94f8a', '#ffd9e8']);
+    /* hummingbird visitor, right */
+    rosette(c, 650, 372, 40, succ);
+    pot(c, 650, 408, 72, 52, '#a85a40', '#2e7a8a');
+    flower(c, 612, 330, 15, '#c94f6d', '#f2c94c', 7);
+    flower(c, 692, 338, 14, '#e2703a', '#f2c94c', 7);
+    if (alt(5)) {
+      ell(c, 650, 312, 22, 13, '#1f9aa8', -.35);
+      ell(c, 658, 318, 13, 8, '#b8f0e0', -.35);
+      circ(c, 670, 300, 10, '#2eb8a8');
+      poly(c, [[678, 298], [706, 306], [678, 306]], '#33241c');
+      ell(c, 640, 292, 26, 8, 'rgba(200,240,255,.8)', -.8);
+      ell(c, 634, 322, 18, 7, '#177a8a', .7);
+      circ(c, 673, 298, 2.6, '#16211a');
+    }
+    /* foreground: striped pot, tortoise, can, barrel, rug, sign */
+    spray(c, 140, 478, 54, -Math.PI / 2, 1.9, 7, greens, R);
+    rosette(c, 140, 448, 30, succ);
+    pot(c, 140, 486, 86, 66, '#b56545', alt(6) ? '#2e7a8a' : '#f2c94c');
+    shadow(c, 322, 516, 58, 10, .25);
+    ell(c, 322, 488, 52, 34, alt(7) ? '#7a5fd0' : '#8a7a4a');
+    ell(c, 322, 482, 42, 26, alt(7) ? '#9a86e8' : '#a8945e');
+    for (const [dx, dy] of [[-24, -8], [0, -16], [24, -8], [-12, 8], [14, 8]])
+      circ(c, 322 + dx, 486 + dy, 9, alt(7) ? '#5a3fa8' : '#6b5a34');
+    circ(c, 378, 496, 13, '#a8945e'); circ(c, 382, 492, 2.6, '#33241c');
+    ell(c, 292, 516, 14, 8, '#a8945e'); ell(c, 352, 516, 14, 8, '#a8945e');
+    if (!alt(8)) wateringCan(c, 502, 478, 1.05, '#c94f6d');
+    barrel(c, 680, 478, 1.05, '#4c9455', alt(9) ? '#f2c94c' : null);
+    barrel(c, 612, 506, .68, '#5f9a63', '#e58bb1');
+    ell(c, 252, 562, 132, 27, '#a34a5e');
+    ell(c, 252, 562, 110, 20, '#c96a7d');
+    if (alt(10)) poly(c, [[252, 540], [292, 562], [252, 584], [212, 562]], '#ffe9b0');
+    sign(c, 562, 540, 1.0, '#8a4a3a', alt(11) ? '☀' : '✿');
+    bed(c, 104, 574, 180, greens, ['#f2a7c3', '#e2703a'], R);
+    bed(c, 700, 574, 180, greens, ['#e2703a', '#f2c94c'], R);
+    foliageFrame(c, greens, R, .9);
+    motes(c, R, 36, 'rgba(255,226,170,.7)');
+  },
+},
+
+/* ---------- 10 · Alpine Rockery ---------- */
+{
+  id: 'alpine', name: 'Alpine Rockery', seed: 10101,
+  sub: 'Snow peaks through the glass, edelweiss, one robin.',
+  blurb: 'A bright alpine house: snowy pines, a frozen pond, icicles, and edelweiss in the rockery.',
+  diffs: [
+    { x: 400, y: 118, r: 48, label: 'a flag appeared on the peak' },
+    { x: 140, y: 140, r: 44, label: 'the icicle cluster melted away' },
+    { x: 660, y: 150, r: 44, label: 'the robin flew away' },
+    { x: 150, y: 322, r: 46, label: 'the pine gained red baubles' },
+    { x: 400, y: 330, r: 46, label: 'the edelweiss turned pink' },
+    { x: 650, y: 322, r: 44, label: 'the hanging lantern vanished' },
+    { x: 140, y: 478, r: 44, label: 'the stone pot changed its stripe' },
+    { x: 322, y: 492, r: 44, label: 'an ice flower bloomed on the pond' },
+    { x: 502, y: 478, r: 44, label: 'the watering can is gone' },
+    { x: 680, y: 478, r: 44, label: 'the crystal changed colour' },
+    { x: 252, y: 562, r: 44, label: 'the rug gained a snow diamond' },
+    { x: 562, y: 562, r: 44, label: 'the sign glyph changed' },
+  ],
+  paint(c, alt, R) {
+    const greens = ['#1f5c40', '#2e7a52', '#46a06b', '#17452f'];
+    backdrop(c, { sky: ['#a8d4f0', '#d4ecfa', '#f2f9ff'], far: 'rgba(120,160,190,.55)',
+      floor: ['#e8eef2', '#c4d4de'], iron: 'rgba(70,100,120,.85)', seed: 41 },
+      R, { sun: [120, 84, 30], clouds: true, shafts: true });
+    /* snow peaks through the glass */
+    poly(c, [[150, 428], [400, 108], [650, 428]], '#8fb4cc');
+    poly(c, [[400, 108], [462, 196], [428, 182], [400, 210], [372, 182], [338, 196]], '#ffffff');
+    poly(c, [[400, 108], [650, 428], [520, 428]], 'rgba(90,130,160,.45)');
+    poly(c, [[-20, 428], [150, 238], [320, 428]], '#a8c4d8');
+    poly(c, [[150, 238], [192, 292], [166, 282], [150, 302], [134, 282], [108, 292]], '#ffffff');
+    poly(c, [[490, 428], [664, 252], [820, 428]], '#a8c4d8');
+    poly(c, [[664, 252], [704, 304], [678, 294], [664, 314], [650, 294], [624, 304]], '#ffffff');
+    if (alt(0)) {
+      line(c, 400, 108, 400, 62, '#5a4632', 5);
+      poly(c, [[400, 62], [452, 76], [400, 94]], '#c94f6d');
+      circ(c, 400, 60, 6, '#f2c94c');
+    }
+    /* icicles along the top-left rib */
+    if (!alt(1)) for (let i = 0; i < 6; i++) {
+      const x = 96 + i * 18, len = 44 + (i % 3) * 22;
+      poly(c, [[x - 8, 92], [x + 8, 92], [x, 92 + len]], 'rgba(200,235,250,.92)');
+      line(c, x - 2, 98, x, 92 + len - 8, 'rgba(255,255,255,.9)', 2.5);
+    }
+    /* robin on a snowy branch, right */
+    curve(c, 574, 196, 660, 176, 752, 192, '#4a3620', 10);
+    curve(c, 574, 188, 660, 168, 752, 184, 'rgba(255,255,255,.9)', 5);
+    if (!alt(2)) bird(c, 660, 150, 1.15, '#6b5a4a', '#e2703a', '#4a3a2c');
+    orb(c, 252, 108, 13, 'rgba(255,226,170,.9)', true);
+    hanging(c, 300, 140, .8, greens, R);
+    /* snowy pines; the left one gains baubles on the twin */
+    pine(c, 150, 452, 1.0, '#1f5c40', true);
+    pine(c, 92, 470, .72, '#2e7a52', true);
+    pine(c, 712, 458, .92, '#1f5c40', true);
+    if (alt(3)) for (const [dx, dy] of [[-30, -66], [26, -84], [-16, -112], [20, -134], [0, -152], [-34, -40], [34, -46]]) {
+      circ(c, 150 + dx, 452 + dy, 9, '#c94f4f');
+      circ(c, 150 + dx - 3, 449 + dy, 2.8, 'rgba(255,255,255,.9)');
+    }
+    /* rockery + hero edelweiss, centre */
+    for (const [x, y, rx, ry] of [[300, 446, 74, 34], [400, 456, 92, 38], [502, 446, 74, 34], [352, 424, 54, 28], [452, 424, 54, 28]]) {
+      ell(c, x, y, rx, ry, '#8a9aa6');
+      ell(c, x - rx * .25, y - ry * .45, rx * .62, ry * .5, '#aebfcc');
+      ell(c, x, y - ry * .72, rx * .55, ry * .34, 'rgba(255,255,255,.92)');
+    }
+    spray(c, 400, 424, 62, -Math.PI / 2, 1.9, 8, greens, R);
+    curve(c, 400, 420, 396, 374, 400, 330, '#2e7a52', 6);
+    flower(c, 400, 322, 40, alt(4) ? '#f2a7c3' : '#ffffff', '#f2c94c', 9);
+    flower(c, 348, 366, 20, '#ffffff', '#f2c94c', 8);
+    flower(c, 454, 368, 20, '#dbeafe', '#f2c94c', 8);
+    flower(c, 316, 412, 15, '#f2a7c3', '#f2c94c', 7);
+    flower(c, 488, 412, 15, '#ffffff', '#f2c94c', 7);
+    /* hanging lantern, right of centre */
+    if (!alt(5)) orb(c, 650, 322, 21, 'rgba(255,214,140,.95)', true);
+    hanging(c, 556, 150, .78, greens, R);
+    shelf(c, 664, 420, 200, greens, ['#ffffff', '#f2a7c3'], R);
+    /* foreground: stone pot, frozen pond, can, crystal, rug, sign */
+    spray(c, 140, 478, 54, -Math.PI / 2, 1.9, 7, greens, R);
+    flower(c, 116, 436, 14, '#ffffff', '#f2c94c', 8);
+    flower(c, 166, 440, 13, '#dbeafe', '#f2c94c', 8);
+    pot(c, 140, 486, 86, 66, '#7a8a96', alt(6) ? '#c94f6d' : '#3f7a8a');
+    ell(c, 322, 500, 104, 40, '#bfe3f2');
+    ell(c, 322, 494, 90, 32, '#dff3fc');
+    for (let i = 0; i < 5; i++)
+      curve(c, 252 + i * 34, 486 + (i % 2) * 16, 268 + i * 34, 478 + (i % 2) * 16, 286 + i * 34, 488 + (i % 2) * 14, 'rgba(140,190,220,.8)', 2.5);
+    if (alt(7)) flower(c, 322, 488, 30, '#7ad0e8', '#ffffff', 9);
+    if (!alt(8)) wateringCan(c, 502, 478, 1.05, '#3f7a8a');
+    poly(c, [[660, 528], [680, 438], [702, 528]], alt(9) ? '#e58bb1' : '#7ad0e8');
+    poly(c, [[680, 528], [700, 468], [722, 528]], alt(9) ? '#c94f8a' : '#4aa8c4');
+    circ(c, 680, 468, 6, 'rgba(255,255,255,.9)');
+    ell(c, 252, 562, 132, 27, '#3f6a8a');
+    ell(c, 252, 562, 110, 20, '#5a8ab0');
+    if (alt(10)) poly(c, [[252, 540], [292, 562], [252, 584], [212, 562]], '#ffffff');
+    sign(c, 562, 540, 1.0, '#4a6a7a', alt(11) ? '❄' : '▲');
+    bed(c, 104, 574, 180, greens, ['#ffffff', '#dbeafe'], R);
+    bed(c, 700, 574, 180, greens, ['#f2a7c3', '#ffffff'], R);
+    foliageFrame(c, greens, R, .9);
+    for (let i = 0; i < 44; i++) circ(c, R() * W, R() * 500, 1.8 + R() * 2.6, 'rgba(255,255,255,.85)');
+  },
+},
 ];
 
 /* Paint one panel of a scene. variant 0 = original, 1 = twin.
@@ -1587,7 +1828,7 @@ function buildWall() {
   const starTotal = SCENES.reduce((n, s) => n + (j[s.id] ? j[s.id].stars : 0), 0);
   $('journal-line').textContent = done === 0
     ? "Keeper's journal: no houses completed yet — the twins are winning."
-    : `Keeper's journal: ${done} of 8 houses completed · ${starTotal} of 24 stars` +
+    : `Keeper's journal: ${done} of 10 houses completed · ${starTotal} of 30 stars` +
       (j.daily && j.daily.key === daily.key ? ` · today's daily done (${j.daily.score} pts)` : '');
 }
 function showWall() {
@@ -1917,7 +2158,7 @@ function setLens(on) {
 
 /* =====================================================================
    SELF-VERIFY  (?verify=1)
-   Paints every house both ways and pixel-diffs them: each of the 96
+   Paints every house both ways and pixel-diffs them: each of the 120
    differences must change real pixels inside its hit circle, be in
    bounds, and sit clear of its neighbours. Also reports how many
    changed pixels fall outside every circle (wide effects like the
@@ -1970,7 +2211,7 @@ function runVerify() {
       lines.push(`  ${ok ? 'PASS' : 'FAIL'}  #${i + 1} ${d.label} — ${n} changed px in circle, nearest neighbour ${Math.round(nearest)}px${inBounds ? '' : ', OUT OF BOUNDS'}`);
     });
   }
-  const summary = `VERIFY ${fail === 0 ? 'PASS' : 'FAIL'} ${pass}/96 differences change pixels, in bounds, well separated`;
+  const summary = `VERIFY ${fail === 0 ? 'PASS' : 'FAIL'} ${pass}/120 differences change pixels, in bounds, well separated`;
   document.title = summary;
   box.innerHTML = `<h2>The Glasshouse Twins — self-verify</h2>` +
     `<span class="${fail === 0 ? 'pass' : 'fail'}">${summary}</span>\n` +
@@ -2002,22 +2243,15 @@ function shotState(n) {
     setLens(true);
     requestAnimationFrame(() => placeLensAt('panel-b', 400, 300));
     toast('Expert: no hints, tight zones. 8 to go.');
-  } else if (n === 3) {    // scene wall with journal progress
-    saveJournal({
-      orchid: { best: 1240, stars: 3, plays: 2, modes: {} },
-      fern: { best: 980, stars: 2, plays: 1, modes: {} },
-      cactus: { best: 1105, stars: 3, plays: 1, modes: {} },
-      koi: { best: 760, stars: 1, plays: 1, modes: {} },
-      butterfly: { best: 1320, stars: 3, plays: 3, modes: {} },
-      night: { best: 890, stars: 2, plays: 1, modes: {} },
-    });
-    state.mode = 'timed';
-    document.querySelectorAll('.mode-btn').forEach(b =>
-      b.setAttribute('aria-checked', String(b.dataset.mode === 'timed')));
-    showWall();
-    $('remaining').textContent = '—'; $('found-count').textContent = '—';
-    $('stat-score').textContent = '—'; $('stat-combo').textContent = '—';
-    $('stat-hints').textContent = '—'; $('stat-clock').textContent = '—';
+  } else if (n === 3) {    // new house: Sunset Succulent Dome, timed, 5 found / 7 remaining
+    startGame(8, 'timed');
+    state.found = new Set([0, 3, 5, 7, 10]);
+    state.score = 780; state.combo = 3; state.elapsed = 84; state.hintsLeft = 2;
+    state.clock = 96;
+    state.ledger = { base: 500, comboBonus: 330, hints: 50, misses: 0, timeBonus: 0 };
+    state.hintsUsed = 1;
+    renderMarkers(); updateHUD();
+    toast('Found: the big rosette blushed pink. 7 to go · combo ×3.');
   } else if (n === 4) {    // daily seed mid-game, Night Bloom, 5 of 8 found
     const d = dailySetup('2026-12-16');
     state.dailyKey = d.key;

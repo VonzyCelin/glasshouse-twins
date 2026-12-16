@@ -6,10 +6,10 @@
 
 **Two of every house. Twelve quiet changes in each.**
 
-A spot-the-difference conservatory: eight hand-painted botanical glasshouses,
+A spot-the-difference conservatory: ten hand-painted botanical glasshouses,
 each shown twice — the original, and its twin, in which exactly twelve things
 have been quietly rearranged. A songbird has flown off. The snail changed its
-shell. The moon is no longer full. Find them all.
+shell. The moon is no longer full. The setting sun grew a halo. Find them all.
 
 Everything is drawn in code on canvas — no image assets, no fonts, no network.
 Every sound is a tiny WebAudio chime. Open `game/index.html` in desktop Chrome
@@ -17,7 +17,7 @@ and play, online or off.
 
 ![Orchid House, mid-game](screenshots/1-orchid-house.jpg)
 
-## The eight houses
+## The ten houses
 
 | House | Light | Twelve changes include… |
 |---|---|---|
@@ -29,8 +29,10 @@ and play, online or off.
 | **Herb Spiral** | morning | a moved sundial shadow, a vanished beehive, a cat that changed colour |
 | **Palm Court** | golden hour | a parrot in new plumage, a dropped coconut, an uninvited monkey |
 | **Night Bloom House** | moonlight | a crescent moon, an owl that opened its eyes, glowing mushrooms |
+| **Sunset Succulent Dome** | desert sunset | a haloed sun, a blushing rosette, a hummingbird visitor, a tortoise |
+| **Alpine Rockery** | snow light | a flag on the peak, melted icicles, a vanished robin, pink edelweiss |
 
-96 differences in total. Each scene is a painter function; a seeded RNG is
+120 differences in total. Each scene is a painter function; a seeded RNG is
 reset before every paint, so the two panels are pixel-identical except where a
 difference deliberately changes them — and composite props (hanging planters,
 palms, beds, shelves) use their own local RNG streams, so a vanished planter
@@ -71,7 +73,7 @@ pixel-diffs the panels, and reports per difference: changed pixels inside its
 hit circle, bounds, and separation from its neighbours.
 
 ```
-VERIFY PASS 96/96 differences change pixels, in bounds, well separated
+VERIFY PASS 120/120 differences change pixels, in bounds, well separated
 ```
 
 Screenshot states are deterministic too: `?shot=1` … `?shot=4` render the
@@ -95,8 +97,8 @@ main.ts                  make.fun entry: copies game/ + screenshots/, writes dos
 vendor/makefun-game.ts   vendored make.fun dossier library (unchanged from the kit)
 game/index.html          page shell: HUD, scene wall, panels, toolbar, overlay
 game/style.css           botanical green / parchment / brass theme
-game/game.js             everything else (~2,000 lines, no dependencies):
-                           drawing helpers, glasshouse shell, 8 scene painters
+game/game.js             everything else (~2,300 lines, no dependencies):
+                           drawing helpers, glasshouse shell, 10 scene painters
                            × 12 differences, modes, blink/magnifier/hints,
                            combos, journal, audio, ?verify=1, ?shot=1..4
 screenshots/             4 real renders (1280×717 JPEG)
